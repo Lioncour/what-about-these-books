@@ -35,6 +35,8 @@ export interface ChatSettings {
   countMode: CountMode;
   answerMode: string;
   companionMode: boolean;
+  /** Read every book in scope for an open question (default), or the closest few first. */
+  readAllBooks: boolean;
   /** The user's personality settings as prompt lines. */
   personality(): string;
 }
@@ -85,8 +87,8 @@ export interface ChatContext {
 /** A pipeline step: true when it answered the request. */
 export type ChatStep = (ctx: ChatContext) => Promise<boolean> | boolean;
 
-function readSettings(): ChatSettings {
-  const ai = loadSettings();
+function readSettings(override?: Partial<AISettings>): ChatSettings {
+  const ai = { ...loadSettings(), ...override };
   const answerMode = ai.answerMode || "Evidence-heavy";
   const companionMode = ai.companionMode !== false;
   return {
@@ -97,6 +99,7 @@ function readSettings(): ChatSettings {
     countMode: ai.countMode || "whole_word",
     answerMode,
     companionMode,
+    readAllBooks: ai.readAllBooks !== false,
     personality: () =>
       buildPersonalityInstructions({
         language: ai.language,
@@ -122,13 +125,15 @@ export function buildChatContext(input: {
   bookTitle: string;
   /** Books the reader picked by hand for this question (two or more narrow the scope). */
   bookIds?: string[];
+  /** Settings to use instead of the saved ones (evals pin what they measure). */
+  settingsOverride?: Partial<AISettings>;
   messages: ChatMessage[];
   lastUserMessage: ChatMessage;
   signal: AbortSignal;
   writer: StreamWriter;
 }): ChatContext {
   const { bookId, bookTitle, messages, lastUserMessage, signal, writer } = input;
-  const settings = readSettings();
+  const settings = readSettings(input.settingsOverride);
 
   const retry = extractRetryQuestion(lastUserMessage.content);
   const question = normalizeUserQuestion(retry?.question || lastUserMessage.content);

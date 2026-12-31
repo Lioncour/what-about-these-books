@@ -5,6 +5,7 @@ import Link from "next/link";
 import BrandMark from "@/components/BrandMark";
 import AdvancedSection from "@/components/settings/AdvancedSection";
 import HowITalkSection from "@/components/settings/HowITalkSection";
+import HowMuchIReadSection from "@/components/settings/HowMuchIReadSection";
 import LibraryToolsSection from "@/components/settings/LibraryToolsSection";
 import PersonalitySection from "@/components/settings/PersonalitySection";
 import TokenUsageSection from "@/components/settings/TokenUsageSection";
@@ -24,6 +25,7 @@ export default function SettingsPage() {
           ...DEFAULT_SETTINGS,
           ...data,
           companionMode: data.companionMode !== false,
+          readAllBooks: data.readAllBooks !== false,
           modelRouting: data.modelRouting || {},
         });
         setRouting(modelRoutingStatus || null);
@@ -75,6 +77,7 @@ export default function SettingsPage() {
 
       <main className="mx-auto max-w-2xl space-y-12 px-8 py-16">
         <HowITalkSection settings={settings} update={setSettings} />
+        <HowMuchIReadSection settings={settings} update={setSettings} />
         <TokenUsageSection />
         <PersonalitySection settings={settings} update={setSettings} />
         <AdvancedSection

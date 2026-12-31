@@ -297,6 +297,24 @@
       "claudeCalls": 5,
       "inputTokens": 0,
       "outputTokens": 0
+    },
+    "open-question-reads-every-book": {
+      "passed": true,
+      "route": "open_rag",
+      "scopeReason": "all",
+      "books": 18,
+      "claudeCalls": 19,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    "named-book-with-read-all-on": {
+      "passed": true,
+      "route": "open_rag",
+      "scopeReason": "named",
+      "books": 1,
+      "claudeCalls": 2,
+      "inputTokens": 0,
+      "outputTokens": 0
     }
   }
 }

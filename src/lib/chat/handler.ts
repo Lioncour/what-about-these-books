@@ -1,3 +1,4 @@
+import type { AISettings } from "@/lib/book-store";
 import { NextRequest } from "next/server";
 import { isAbortError } from "@/lib/bedrock-client";
 import { logChatEvent } from "@/lib/chat-debug";
@@ -63,6 +64,7 @@ interface ChatRequest {
   bookId: string;
   bookTitle: string;
   bookIds?: string[];
+  settingsOverride?: Partial<AISettings>;
   messages: ChatMessage[];
   lastUserMessage: ChatMessage;
 }
@@ -129,7 +131,7 @@ async function runPipeline(
  */
 export async function runChatInProcess(
   input: { bookId: string; bookTitle: string; bookIds?: string[]; messages?: ChatMessage[]; question: string },
-  opts: { dryRun?: boolean; signal?: AbortSignal } = {}
+  opts: { dryRun?: boolean; signal?: AbortSignal; settings?: Partial<AISettings> } = {}
 ): Promise<{ lines: string[]; route: ChatRoute | null; routerAsked: boolean }> {
   const lastUserMessage: ChatMessage = { role: "user", content: input.question };
   const writer = createCollectingWriter();
@@ -142,6 +144,7 @@ export async function runChatInProcess(
       bookIds: input.bookIds,
       messages: [...(input.messages || []), lastUserMessage],
       lastUserMessage,
+      settingsOverride: opts.settings,
     },
     writer,
     opts.signal ?? new AbortController().signal,

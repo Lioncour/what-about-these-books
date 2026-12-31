@@ -41,8 +41,12 @@ describe("coverageNote (what the answer may claim to have read)", () => {
     expect(coverageNote({ reason: "focus", read: ["Paradise"], total: 1 })).toContain("has Paradise open");
   });
 
-  it("a whole library that was read whole has no caveat", () => {
-    const note = coverageNote({ reason: "semantic", read: ["A", "B"], total: 2 });
-    expect(note).not.toContain("not read");
+  it("a whole library that was read whole answers for the library, without a caveat", () => {
+    for (const reason of ["semantic", "all"] as const) {
+      const note = coverageNote({ reason, read: ["A", "B"], total: 2 });
+      expect(note).toContain("the notes come from every book in it (2 books): A, B.");
+      expect(note).toContain("Answer for the library as a whole");
+      expect(note).not.toContain("not read");
+    }
   });
 });

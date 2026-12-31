@@ -370,5 +370,30 @@
       "maxClaudeCalls": 1,
       "textIncludes": ["Nagatha", "of 18", "not an AI estimate"]
     }
+  },
+  {
+    "id": "open-question-reads-every-book",
+    "question": "What does Skippy think of humans?",
+    "readAll": true,
+    "note": "The default setting: a question that names no book is read in every book of the library, in one round, and the answer speaks for the library.",
+    "expect": {
+      "route": "open_rag",
+      "scopeReason": "all",
+      "scopeIncludes": ["Columbus Day", "Paradise", "Match Game"],
+      "minClaudeCalls": 15,
+      "textIncludesAny": [["monkey", "monkeys"]],
+      "textExcludes": ["you're asking about", "I looked at"]
+    }
+  },
+  {
+    "id": "named-book-with-read-all-on",
+    "question": "In Columbus Day, how does Joe first meet Skippy?",
+    "readAll": true,
+    "note": "Reading every book never overrides a book the question names.",
+    "expect": {
+      "scopeReason": "named",
+      "scopeBooks": ["Columbus Day"],
+      "maxClaudeCalls": 3
+    }
   }
 ]

@@ -297,6 +297,15 @@
       "claudeCalls": 4,
       "inputTokens": 16580,
       "outputTokens": 1915
+    },
+    "open-question-reads-every-book": {
+      "passed": true,
+      "route": "open_rag",
+      "scopeReason": "all",
+      "books": 18,
+      "claudeCalls": 19,
+      "inputTokens": 151054,
+      "outputTokens": 12585
     }
   }
 }

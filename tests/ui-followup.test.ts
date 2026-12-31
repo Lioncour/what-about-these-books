@@ -58,6 +58,12 @@ describe("followUpAction: closest books in the library", () => {
   it("shows nothing when every book was read, or when the scope lists none", () => {
     const three = { books: books.slice(0, 3), series };
     expect(followUpAction(scope("semantic", "e1", "e2", "e3"), three)).toBeNull();
+    // Every book read (the default "read every book" setting): nothing left to offer.
+    expect(followUpAction(scope("all", "e1", "e2", "e3"), three)).toBeNull();
+    // A library larger than one question reads still offers the rest.
+    expect(followUpAction(scope("all", "e2", "d1", "s1"), library, { bookId: "all" })).toEqual(
+      followUpAction(scope("semantic", "e2", "d1", "s1"), library, { bookId: "all" })
+    );
     expect(followUpAction({ books: [], reason: "semantic", more: 3 }, library)).toBeNull();
   });
 });

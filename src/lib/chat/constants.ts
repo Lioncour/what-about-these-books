@@ -14,6 +14,15 @@ export const MAX_SERIES_SPECIALIST_BOOKS = 6;
 export const MAX_SPECIALIST_SEED_PASSAGES = 40;
 
 /**
+ * With "read every book" on, an open question is read in at most this many books (the
+ * closest first); a larger library gets the closest ones and the answer says so.
+ */
+export const MAX_READ_ALL_BOOKS = 40;
+
+/** Librarians working at the same time when many books are read (Bedrock throttles bursts). */
+export const SPECIALIST_CONCURRENCY = 6;
+
+/**
  * Most librarian (specialist) Claude calls one question may cost, second reads of empty
  * answers included. The orchestrator's call comes on top.
  */

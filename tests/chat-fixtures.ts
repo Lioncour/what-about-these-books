@@ -41,6 +41,8 @@ export function resetSettings(overrides: Record<string, unknown> = {}): void {
     {
       language: "Auto",
       tone: "Casual",
+      // The handler tests describe "closest books first"; "every book" has its own block.
+      readAllBooks: false,
       customInstructions: "",
       focusAreas: [],
       groundedMode: false,

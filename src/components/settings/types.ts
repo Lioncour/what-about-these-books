@@ -8,6 +8,7 @@ export interface AISettings {
   useConversationMemory?: boolean;
   countMode?: "whole_word" | "phrase" | "loose";
   companionMode?: boolean;
+  readAllBooks?: boolean;
   modelRouting?: {
     specialistModelId?: string;
     orchestratorModelId?: string;
@@ -25,6 +26,7 @@ export const DEFAULT_SETTINGS: AISettings = {
   useConversationMemory: true,
   countMode: "whole_word",
   companionMode: true,
+  readAllBooks: true,
   modelRouting: {},
 };
 

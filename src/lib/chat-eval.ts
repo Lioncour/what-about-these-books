@@ -27,6 +27,11 @@ export interface ChatEvalCase {
   focus?: string;
   series?: string;
   books?: string[];
+  /**
+   * Read every book in scope (the app's default) for this case. Cases pin the setting so
+   * they don't depend on the owner's saved settings; unset means "closest books first".
+   */
+  readAll?: boolean;
   expect: ChatEvalExpectation;
 }
 
@@ -322,7 +327,7 @@ export async function runChatEval(opts: { live?: boolean; ids?: string[] } = {})
       const scope = resolveCaseScope(testCase);
       const run = await runChatInProcess(
         { ...scope, messages: caseHistory(testCase), question: testCase.question },
-        { dryRun: !opts.live }
+        { dryRun: !opts.live, settings: { readAllBooks: testCase.readAll === true } }
       );
       observed = observeChat(run.lines, run.route?.kind ?? null, run.routerAsked);
     } catch (error) {

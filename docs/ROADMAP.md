@@ -9,8 +9,11 @@ effort; move things as priorities change, and delete an item when it ships.
    in CI, where Node, AWS CLI and (here) a library exist. Run the installer on a machine
    without them and walk the first-run path: AWS profile dialog, empty library, first
    upload, first question. This is the one thing never tested.
-2. **Check that CI builds the installers.** The Linux AppImage and Windows installer jobs
-   were written without being run; the first push shows whether they work.
+2. **Reading every book, cheaper.** It is the default now and costs about seven times
+   a "closest books first" answer on an 18-book library. Ideas: skip a book whose seed
+   passages score far below the best (it has nothing on the topic), give librarians of
+   distant books fewer passages, and stream a first answer from the closest books while
+   the rest are read.
 3. **Check the price table against the AWS bill** (`src/lib/model-prices.ts` or
    `MODEL_PRICES_JSON`), especially for the EU inference profiles.
 4. **Verify the loose eval checks live.** Eight cases have text checks that were not run

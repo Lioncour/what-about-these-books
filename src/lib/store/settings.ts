@@ -14,6 +14,11 @@ export interface AISettings {
   countMode?: "whole_word" | "phrase" | "loose";
   /** When true (default): friend voice, welcome, presence copy. When false: raw answers only. */
   companionMode?: boolean;
+  /**
+   * When true (default): an open question is read in every book in scope (the library,
+   * the series, the pick). When false: the closest few books first, the rest on request.
+   */
+  readAllBooks?: boolean;
   modelRouting?: {
     specialistModelId?: string;
     orchestratorModelId?: string;
@@ -31,6 +36,7 @@ const DEFAULT_SETTINGS: AISettings = {
   useConversationMemory: true,
   countMode: "whole_word",
   companionMode: true,
+  readAllBooks: true,
   modelRouting: {},
 };
 
@@ -63,6 +69,7 @@ export function normalizeSettings(input: unknown): AISettings {
     useConversationMemory: flag(raw.useConversationMemory, true),
     countMode: oneOf(COUNT_MODES, raw.countMode) ?? DEFAULT_SETTINGS.countMode,
     companionMode: flag(raw.companionMode, true),
+    readAllBooks: flag(raw.readAllBooks, true),
     modelRouting: {
       specialistModelId: modelId(routing.specialistModelId),
       orchestratorModelId: modelId(routing.orchestratorModelId),

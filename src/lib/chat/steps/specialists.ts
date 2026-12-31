@@ -1,5 +1,10 @@
 import { logChatEvent } from "@/lib/chat-debug";
-import { FIRST_WAVE_SPECIALIST_BOOKS, MAX_SPECIALIST_CALLS_PER_REQUEST } from "@/lib/chat/constants";
+import {
+  FIRST_WAVE_SPECIALIST_BOOKS,
+  MAX_READ_ALL_BOOKS,
+  MAX_SPECIALIST_CALLS_PER_REQUEST,
+  SPECIALIST_CONCURRENCY,
+} from "@/lib/chat/constants";
 import { isDryRun } from "@/lib/chat/request-context";
 import { wantsMultipleBooks, type BookRef } from "@/lib/chat/specialist-limits";
 import type { ChatContext } from "@/lib/chat/context";
@@ -38,6 +43,30 @@ function cameBackThin(answers: SpecialistAnswer[]): boolean {
  * selection is widened if needed, and only then do the still-empty librarians re-ask,
  * closest book first, while the request stays within MAX_SPECIALIST_CALLS_PER_REQUEST.
  */
+/** Run `task` over `items`, at most `limit` at a time, keeping the order of the results. */
+async function inBatches<T, R>(items: T[], limit: number, task: (item: T) => Promise<R>): Promise<R[]> {
+  const results: R[] = new Array(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++;
+      results[i] = await task(items[i]);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return results;
+}
+
+/**
+ * "Read every book" (the default): the books the selection chose come first (named or
+ * closest), then every other book in scope. The reader asked the library, so the
+ * library answers; nothing is left for a "check the rest".
+ */
+function everyBookInScope(chosen: BookRef[], inScope: BookRef[]): BookRef[] {
+  const seen = new Set(chosen.map((b) => b.id));
+  return [...chosen, ...inScope.filter((b) => !seen.has(b.id))].slice(0, MAX_READ_ALL_BOOKS);
+}
+
 export async function specialistsStep(ctx: ChatContext): Promise<boolean> {
   if (ctx.quoteMode) return false;
 
@@ -47,8 +76,20 @@ export async function specialistsStep(ctx: ChatContext): Promise<boolean> {
   ctx.checkpoint();
   // A follow-up ("What does he call Joe?") is read with the question it follows.
   const reading = ctx.readingQuestion;
-  const full = await scope.selectSpecialistBooks(reading);
+  const chosen = await scope.selectSpecialistBooks(reading);
+  // Books the question names are the reader's own choice and stay as they are; a single
+  // book in focus has nothing more to read. Everything else can be read whole.
+  const readAll =
+    settings.readAllBooks && scope.kind !== "book" && chosen.reason !== "named" && chosen.books.length > 0;
+  const full: SpecialistSelection = readAll
+    ? {
+        ...chosen,
+        books: everyBookInScope(chosen.books, scope.books),
+        reason: scope.picked ? "picked" : scope.kind === "series" ? "series" : "all",
+      }
+    : chosen;
   const inWaves =
+    !readAll &&
     scope.kind === "all" &&
     !scope.picked &&
     full.reason === "semantic" &&
@@ -88,7 +129,7 @@ export async function specialistsStep(ctx: ChatContext): Promise<boolean> {
   const asked: Array<{ request: SpecialistRequest; result: SpecialistResult }> = [];
   const askAll = async (list: BookRef[]) => {
     const requests = list.map(requestFor);
-    const results = await Promise.all(requests.map((r) => askBookSpecialist(r)));
+    const results = await inBatches(requests, SPECIALIST_CONCURRENCY, (r) => askBookSpecialist(r));
     results.forEach((result, i) => asked.push({ request: requests[i], result }));
   };
   const callsSoFar = () => asked.reduce((n, a) => n + a.result.calls, 0);
@@ -105,6 +146,7 @@ export async function specialistsStep(ctx: ChatContext): Promise<boolean> {
   }
 
   // Second reads for the librarians that are still empty, as far as the call budget goes.
+  // Reading every book already costs one call per book; second reads only fit a small scope.
   let budget = Math.max(0, MAX_SPECIALIST_CALLS_PER_REQUEST - callsSoFar());
   const reasked = asked.filter((a) => a.result.canReask && budget-- > 0);
   if (reasked.length) logChatEvent("specialists_reasked", { count: reasked.length, callsBefore: callsSoFar() });
@@ -134,7 +176,8 @@ export async function specialistsStep(ctx: ChatContext): Promise<boolean> {
     lowConfidence: answers.filter((s) => s.confidence === "low").length,
   });
 
-  const perBook = scope.kind === "book" ? 10 : 6;
+  // Every book that had something to say gets a place among the sources.
+  const perBook = scope.kind === "book" ? 10 : answers.length > 8 ? 2 : 6;
   const sources: ChatSource[] = answers.flatMap((answer) =>
     answer.findings.slice(0, perBook).map((finding) => ({
       book: answer.bookTitle,

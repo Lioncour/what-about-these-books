@@ -183,6 +183,10 @@ Cache: `quality-store.ts` (so repeat questions aren’t full price every time).
 
 An open library question doesn't ask all six selected books at once: the three closest go first (`FIRST_WAVE_SPECIALIST_BOOKS`), and `steps/specialists.ts` reads the rest only when those come back thin. Breadth questions, a series in focus, named and hand-picked books skip this.
 
+### How much is read
+
+By default (`readAllBooks`, Settings → How much I read) an open question is read in every book in scope: the selection's books first (closest or named), then the rest, one librarian call each, `SPECIALIST_CONCURRENCY` at a time, at most `MAX_READ_ALL_BOOKS`. The orchestrator is told it has the whole library and answers for it. With the setting off, the three closest books are read first, the rest of the selection only if those come back thin, and the answer carries "Check the other N books". A named book or a focus book is read alone either way. The eval pins the setting per case (`"readAll"`), so it does not depend on the owner's saved settings.
+
 ### Which model answers
 
 The librarians do extraction to JSON and are most of the tokens, so they run on a cheaper model than the final answer. `src/lib/model-routing.ts` (pure: region prefix, candidates, error classification) and `chat/specialist-model.ts` (the call-and-fallback loop) try Haiku 4.5, then Sonnet 4.5, then the main model; what the account can't call is remembered in `ops/model-routing.json` for a week. A model fixed in Settings → Advanced is used as is. The orchestrator, RAG and single-call answers use the main model. At most `MAX_SPECIALIST_CALLS_PER_REQUEST` (8) librarian calls are made per question.

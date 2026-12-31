@@ -1567,3 +1567,53 @@ describe("a follow-up question for the librarians", () => {
     expect(textCalls().every((c) => !c[0].includes("previous question was"))).toBe(true);
   });
 });
+
+describe("read every book (the default setting)", () => {
+  const Q = "What does Skippy think about humans?";
+  type Scope = { books: Array<{ id: string }>; reason: string };
+
+  beforeEach(() => resetSettings({ readAllBooks: true }));
+
+  it("an open library question is read in every book, in one round", async () => {
+    const a = await ask(ALL, Q);
+    // Four librarians (one per book) and the orchestrator; no second wave, no re-asks.
+    expect(textCalls()).toHaveLength(4);
+    expect(streamCalls()).toHaveLength(1);
+    const scopes = a.json<Scope>("SCOPE");
+    expect(scopes).toHaveLength(1);
+    expect(scopes[0].reason).toBe("all");
+    // The closest books first, then the rest of the library.
+    expect(scopes[0].books.map((b) => b.id)).toEqual(["book-1", "book-2", "book-3", "book-4"]);
+    expect(a.statuses).toContain("Reading Iron Dawn, Silver Noon, Golden Dusk and Lonely Harbor…");
+    expect(logged("specialists_widened")).toHaveLength(0);
+    // The orchestrator is told it has the whole library, so the answer need not hedge.
+    const system = streamCalls()[0][5]?.system || "";
+    expect(system).toContain("the notes come from every book in it (4 books)");
+    expect(system).not.toContain("were not read");
+  });
+
+  it("a book the question names is still read alone", async () => {
+    const a = await ask(ALL, `In Silver Noon, ${Q}`);
+    expect(textCalls()).toHaveLength(1);
+    expect(a.json<Scope>("SCOPE")[0]).toMatchObject({ reason: "named", books: [{ id: "book-2" }] });
+  });
+
+  it("a book in focus is read alone, a series and a pick are read whole", async () => {
+    await ask(BOOK, Q);
+    expect(textCalls()).toHaveLength(1);
+    vi.clearAllMocks();
+    const series = await ask(SERIES_SCOPE, Q);
+    expect(textCalls()).toHaveLength(3);
+    expect(series.json<Scope>("SCOPE")[0].reason).toBe("series");
+    vi.clearAllMocks();
+    const picked = await ask({ bookId: "all", bookTitle: "All books", bookIds: ["book-4", "book-1"] } as never, Q);
+    expect(textCalls()).toHaveLength(2);
+    expect(picked.json<Scope>("SCOPE")[0].reason).toBe("picked");
+  });
+
+  it("exact tools are untouched: a count still makes no AI call", async () => {
+    const a = await ask(ALL, "How many times is Skippy mentioned?");
+    expect(textCalls()).toHaveLength(0);
+    expect(a.text).toContain("appears **6** times");
+  });
+});

@@ -90,6 +90,13 @@ export function coverageNote(coverage: ReadingCoverage): string {
           : "")
       );
     default:
+      if (!unread) {
+        return (
+          `What was read: the reader asked their whole library, and the notes come from every book in it (${n} ${plural(n)}): ${list}. ` +
+          `Answer for the library as a whole. Lead with the answer, then go through only the books that have something to say about the question; ` +
+          `a book whose notes found nothing gets at most a mention in one closing line, not its own section.`
+        );
+      }
       return (
         `What was read: the reader asked their whole library (${total} ${plural(total)}) and named no book. ` +
         `You chose the ${n} ${plural(n)} closest to the question: ${list}.` +

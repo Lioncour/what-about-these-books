@@ -11,7 +11,22 @@ Versions follow [SemVer](https://semver.org/) when we cut releases.
 
 ## [Unreleased]
 
-Nothing yet.
+### Changed — a question is read in every book
+
+- **"Read every book" is the default.** A question that names no book is now read by one
+  librarian per book in scope (the whole library, the series, or the pick), in one round,
+  and the answer speaks for the library instead of for "the 3 books I looked at". Before,
+  the three closest books were read and the rest was offered as "Check the other books".
+- A book the question names, or one in focus, is still read alone. Exact counts and quote
+  lookups already covered every book and make no AI call.
+- **Settings → How much I read** switches back to "Closest books first" (fast and cheap,
+  with the "Check the other books" button).
+- Measured on the 18-book library with "What does Skippy think of humans?": 19 calls
+  (18 Haiku librarians and the Opus answer), 151k tokens in, 48 s, roughly $0.25–0.30 at
+  list prices. The same question with "closest books first" was 4 calls, 17k tokens,
+  24 s, about $0.04. Librarians work six at a time; at most 40 books are read per question.
+- The interface got more air throughout (spacing, wider shelves, header on the content
+  column).
 
 ---
 

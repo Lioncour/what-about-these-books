@@ -92,6 +92,9 @@ export function followUpAction(
   };
 
   switch (scope.reason) {
+    // "all": every book was read (nothing to offer) unless the library is larger than
+    // one question may read, in which case the rest can be checked like any other.
+    case "all":
     case "semantic": {
       // Nothing listed means we cannot tell which books were read.
       if (read.size === 0) return null;

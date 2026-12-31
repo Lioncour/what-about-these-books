@@ -173,6 +173,7 @@ describe("settings", () => {
       answerMode: "Nonsense",
       countMode: "phrase",
       companionMode: false,
+      readAllBooks: "yes",
       useConversationMemory: "no",
       focusAreas: ["a", 2],
       modelRouting: { specialistModelId: "  eu.some-model ", orchestratorModelId: "", extractionModelId: 7 },
@@ -189,9 +190,12 @@ describe("settings", () => {
       useConversationMemory: true,
       countMode: "phrase",
       companionMode: false,
+      // Not a boolean in the input, so the default stands: read every book.
+      readAllBooks: true,
       modelRouting: { specialistModelId: "eu.some-model", orchestratorModelId: undefined, extractionModelId: undefined },
     });
     expect(loadSettings()).toEqual(saved);
+    expect(saveSettings({ readAllBooks: false }).readAllBooks).toBe(false);
     expect(readJson("settings.json")).not.toHaveProperty("modelRoutingStatus");
   });
 });
